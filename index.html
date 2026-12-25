@@ -35,7 +35,6 @@ p{font-size:18px;line-height:1.55;margin:0 auto 18px;max-width:390px}.muted{colo
 .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}.flake{position:absolute;top:-20px;color:#fff9de;opacity:.35;animation:snowfall linear infinite}.confetti{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}.piece{position:absolute;top:45%;left:50%;background:var(--c);width:8px;height:13px;border-radius:2px;animation:burst 1.3s ease-out forwards}
 @keyframes snowfall{to{transform:translate(var(--drift),110vh) rotate(170deg)}}@keyframes burst{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.snow,.confetti{display:none}}
-.music-control{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #e8c57975;border-radius:999px;padding:10px 17px;color:var(--gold);background:transparent;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;margin-top:1px;min-height:40px}.music-control:hover{background:#e8c57915}.music-control:focus-visible{outline:2px dashed var(--gold);outline-offset:4px}.music-control:disabled{opacity:.55;cursor:default}
 </style>
 </head>
 <body>
@@ -58,26 +57,19 @@ p{font-size:18px;line-height:1.55;margin:0 auto 18px;max-width:390px}.muted{colo
 <p class="signature">Lots of love,<br>Kate &amp; Adam x</p>
 <button class="again" id="again" type="button">Unwrap again</button>
 </section>
-<audio id="holiday-music" src="christmas-music.mp3" preload="auto" loop></audio>
-<button class="music-control" id="music-toggle" type="button" aria-label="Play Christmas music">♫ Play music</button>
+<audio id="holiday-music" src="christmas-music.mp3" preload="auto" autoplay loop></audio>
 </main>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 <script>
 const cover=document.getElementById('cover'),reveal=document.getElementById('reveal'),open=document.getElementById('open'),again=document.getElementById('again'),snow=document.getElementById('snow'),confetti=document.getElementById('confetti');
-const holidayMusic=document.getElementById('holiday-music'),musicToggle=document.getElementById('music-toggle');
-let musicOptedOut=false;
+const holidayMusic=document.getElementById('holiday-music');
 holidayMusic.volume=0.72;
-function syncMusic(){const playing=!holidayMusic.paused&&!holidayMusic.ended;musicToggle.textContent=playing?'♫ Mute music':'♫ Play music';musicToggle.setAttribute('aria-label',playing?'Mute Christmas music':'Play Christmas music')}
-function startMusic(){if(!holidayMusic.paused)return;holidayMusic.play().then(syncMusic).catch(syncMusic)}
-musicToggle.addEventListener('click',()=>{if(!holidayMusic.paused){musicOptedOut=true;holidayMusic.pause()}else{musicOptedOut=false;startMusic()}});
-holidayMusic.addEventListener('play',syncMusic);
-holidayMusic.addEventListener('pause',syncMusic);
-holidayMusic.addEventListener('ended',syncMusic);
-holidayMusic.addEventListener('error',()=>{musicToggle.textContent='Music unavailable';musicToggle.disabled=true});
+function startMusic(){if(holidayMusic.paused)holidayMusic.play().catch(()=>{})}
+startMusic();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 if(!reduce.matches){for(let i=0;i<25;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%3===0?'✧':'·';f.style.cssText='left:'+Math.random()*100+'%;font-size:'+(8+Math.random()*17)+'px;animation-duration:'+(9+Math.random()*16)+'s;animation-delay:-'+Math.random()*25+'s;--drift:'+(Math.random()*70-35)+'px';snow.append(f)}}
 function celebrate(){if(reduce.matches)return;confetti.replaceChildren();for(let i=0;i<55;i++){const p=document.createElement('i');p.className='piece';const a=Math.random()*Math.PI*2,d=100+Math.random()*Math.min(innerWidth,500);p.style.cssText='--x:'+Math.cos(a)*d+'px;--y:'+(Math.sin(a)*d+65)+'px;--r:'+(Math.random()*720-360)+'deg;--c:'+['#e8c579','#c64b50','#fff8e9','#7eb7a1'][i%4]+';animation-delay:'+Math.random()*.13+'s';confetti.append(p)}setTimeout(()=>confetti.replaceChildren(),1600)}
-open.addEventListener('click',()=>{if(open.disabled)return;if(!musicOptedOut)startMusic();open.disabled=true;open.classList.add('opening');setTimeout(()=>{cover.hidden=true;reveal.hidden=false;document.getElementById('merry').focus({preventScroll:true});celebrate()},reduce.matches?0:560)});
+open.addEventListener('click',()=>{if(open.disabled)return;startMusic();open.disabled=true;open.classList.add('opening');setTimeout(()=>{cover.hidden=true;reveal.hidden=false;document.getElementById('merry').focus({preventScroll:true});celebrate()},reduce.matches?0:560)});
 again.addEventListener('click',()=>{reveal.hidden=true;open.classList.remove('opening');open.disabled=false;cover.hidden=false;open.focus({preventScroll:true});confetti.replaceChildren()});
 </script>
 </body>
