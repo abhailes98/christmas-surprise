@@ -55,22 +55,45 @@ p{font-size:18px;line-height:1.55;margin:0 auto 18px;max-width:390px}.muted{colo
 <div class="voucher"><div class="eyebrow">Your Christmas gift</div><div class="amount">$75</div><h2 class="restaurant">Shoo Shoo</h2><div class="location">Nolita · New York</div><div class="rule"></div><p class="small-note">A $75 dining gift for the two of you.</p></div>
 <p>Here's to delicious food and a lovely evening together.</p>
 <p class="signature">Lots of love,<br>Kate &amp; Adam x</p>
+<button class="again" id="voice-replay" type="button">Play our voice note</button>
 <button class="again" id="again" type="button">Unwrap again</button>
 </section>
 <audio id="holiday-music" src="christmas-music.mp3" preload="auto" autoplay loop></audio>
+<audio id="voice-note" src="voice-note.m4a" preload="auto"></audio>
 </main>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 <script>
 const cover=document.getElementById('cover'),reveal=document.getElementById('reveal'),open=document.getElementById('open'),again=document.getElementById('again'),snow=document.getElementById('snow'),confetti=document.getElementById('confetti');
 const holidayMusic=document.getElementById('holiday-music');
+const voiceNote=document.getElementById('voice-note'),voiceReplay=document.getElementById('voice-replay');
 holidayMusic.volume=0.72;
 function startMusic(){if(holidayMusic.paused)holidayMusic.play().catch(()=>{})}
 startMusic();
+let voiceAttempt=0;
+function restoreMusic(){
+  holidayMusic.volume=0.72;
+  startMusic();
+}
+function playVoice(){
+  const attempt=++voiceAttempt;
+  // Prioritize the spoken greeting on mobile browsers that ignore media volume.
+  holidayMusic.pause();
+  voiceNote.currentTime=0;
+  voiceReplay.textContent='Replay our voice note';
+  voiceNote.play().catch(()=>{
+    if(attempt!==voiceAttempt)return;
+    voiceReplay.textContent='Play our voice note';
+    restoreMusic();
+  });
+}
+voiceNote.addEventListener('ended',restoreMusic);
+voiceNote.addEventListener('error',()=>{voiceReplay.textContent='Play our voice note';restoreMusic()});
+voiceReplay.addEventListener('click',playVoice);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 if(!reduce.matches){for(let i=0;i<25;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%3===0?'✧':'·';f.style.cssText='left:'+Math.random()*100+'%;font-size:'+(8+Math.random()*17)+'px;animation-duration:'+(9+Math.random()*16)+'s;animation-delay:-'+Math.random()*25+'s;--drift:'+(Math.random()*70-35)+'px';snow.append(f)}}
 function celebrate(){if(reduce.matches)return;confetti.replaceChildren();for(let i=0;i<55;i++){const p=document.createElement('i');p.className='piece';const a=Math.random()*Math.PI*2,d=100+Math.random()*Math.min(innerWidth,500);p.style.cssText='--x:'+Math.cos(a)*d+'px;--y:'+(Math.sin(a)*d+65)+'px;--r:'+(Math.random()*720-360)+'deg;--c:'+['#e8c579','#c64b50','#fff8e9','#7eb7a1'][i%4]+';animation-delay:'+Math.random()*.13+'s';confetti.append(p)}setTimeout(()=>confetti.replaceChildren(),1600)}
-open.addEventListener('click',()=>{if(open.disabled)return;startMusic();open.disabled=true;open.classList.add('opening');setTimeout(()=>{cover.hidden=true;reveal.hidden=false;document.getElementById('merry').focus({preventScroll:true});celebrate()},reduce.matches?0:560)});
-again.addEventListener('click',()=>{reveal.hidden=true;open.classList.remove('opening');open.disabled=false;cover.hidden=false;open.focus({preventScroll:true});confetti.replaceChildren()});
+open.addEventListener('click',()=>{if(open.disabled)return;playVoice();open.disabled=true;open.classList.add('opening');setTimeout(()=>{cover.hidden=true;reveal.hidden=false;document.getElementById('merry').focus({preventScroll:true});celebrate()},reduce.matches?0:560)});
+again.addEventListener('click',()=>{voiceAttempt++;voiceNote.pause();voiceNote.currentTime=0;restoreMusic();reveal.hidden=true;open.classList.remove('opening');open.disabled=false;cover.hidden=false;open.focus({preventScroll:true});confetti.replaceChildren()});
 </script>
 </body>
 </html>
